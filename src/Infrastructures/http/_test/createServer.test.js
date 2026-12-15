@@ -320,6 +320,17 @@ describe('HTTP server', () => {
     });
   });
 
+  it('should return greeting on root endpoint', async () => {
+    // Arrange
+    const app = await createServer(container);
+
+    // Action
+    const response = await request(app).get('/');
+
+    // Assert: ekspektasi status sengaja belum tepat pada commit pertama untuk membuktikan CI menangkap kegagalan
+    expect(response.status).toEqual(201);
+  });
+
   it('should handle server error correctly', async () => {
     // Arrange
     const requestPayload = {

@@ -13,6 +13,14 @@ const createServer = async (container) => {
   // Middleware for parsing JSON
   app.use(express.json());
 
+  // Sapaan sederhana, berguna sebagai pemeriksaan bahwa server hidup.
+  app.get('/', (req, res) => {
+    res.status(200).json({
+      status: 'success',
+      message: 'Forum API siap menerima permintaan',
+    });
+  });
+
   // Register routes
   app.use('/users', users(container));
   app.use('/authentications', authentications(container));
