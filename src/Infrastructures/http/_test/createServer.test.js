@@ -320,6 +320,21 @@ describe('HTTP server', () => {
     });
   });
 
+  it('should return greeting on root endpoint', async () => {
+    // Arrange
+    const app = await createServer(container);
+
+    // Action
+    const response = await request(app).get('/');
+
+    // Assert
+    expect(response.status).toEqual(200);
+    expect(response.body).toStrictEqual({
+      status: 'success',
+      message: 'Forum API siap menerima permintaan',
+    });
+  });
+
   it('should handle server error correctly', async () => {
     // Arrange
     const requestPayload = {
