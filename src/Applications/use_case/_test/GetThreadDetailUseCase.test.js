@@ -25,6 +25,7 @@ describe('GetThreadDetailUseCase', () => {
           date: new Date('2021-08-08T07:20:09.775Z'),
           username: 'johndoe',
           is_delete: false,
+          like_count: 2,
         },
         {
           id: 'comment-2',
@@ -32,6 +33,7 @@ describe('GetThreadDetailUseCase', () => {
           date: new Date('2021-08-08T07:21:09.775Z'),
           username: 'dicoding',
           is_delete: true,
+          like_count: 0,
         },
       ]),
     };
@@ -83,6 +85,7 @@ describe('GetThreadDetailUseCase', () => {
           username: 'johndoe',
           date: '2021-08-08T07:20:09.775Z',
           content: 'komentar pertama',
+          likeCount: 2,
           replies: [
             {
               id: 'reply-1',
@@ -103,6 +106,7 @@ describe('GetThreadDetailUseCase', () => {
           username: 'dicoding',
           date: '2021-08-08T07:21:09.775Z',
           content: '**komentar telah dihapus**',
+          likeCount: 0,
           replies: [],
         },
       ],

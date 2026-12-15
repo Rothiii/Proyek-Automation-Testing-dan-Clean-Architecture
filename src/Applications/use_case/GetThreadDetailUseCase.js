@@ -21,6 +21,7 @@ class GetThreadDetailUseCase {
       date: comment.date.toISOString(),
       username: comment.username,
       isDelete: comment.is_delete,
+      likeCount: comment.like_count,
     }));
 
     const replyRows = replies.map((reply) => ({
@@ -43,6 +44,7 @@ class GetThreadDetailUseCase {
         username: comment.username,
         date: comment.date,
         content: comment.isDelete ? DELETED_COMMENT_CONTENT : comment.content,
+        likeCount: comment.likeCount,
         replies: replyRows
           .filter((reply) => reply.commentId === comment.id)
           .map((reply) => ({

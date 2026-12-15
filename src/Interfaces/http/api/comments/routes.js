@@ -5,6 +5,8 @@ const createCommentsRouter = (handler, authenticationMiddleware) => {
 
   router.post('/', authenticationMiddleware, handler.postCommentHandler);
   router.delete('/:commentId', authenticationMiddleware, handler.deleteCommentHandler);
+  // menyukai dan batal menyukai memakai route yang sama (toggle)
+  router.put('/:commentId/likes', authenticationMiddleware, handler.putCommentLikeHandler);
 
   return router;
 };

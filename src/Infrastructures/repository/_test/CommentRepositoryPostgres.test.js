@@ -139,6 +139,36 @@ describe('CommentRepositoryPostgres', () => {
       expect(comments[1].id).toEqual('comment-2');
       expect(comments[1].username).toEqual('johndoe');
       expect(comments[0].is_delete).toEqual(false);
+      expect(comments[0].like_count).toEqual(0);
+    });
+  });
+
+  describe('toggleCommentLike function', () => {
+    it('should like, unlike, and count likes per comment', async () => {
+      // Arrange
+      await CommentsTableTestHelper.addComment({ id: 'comment-123', owner: 'user-123' });
+      const commentRepositoryPostgres = new CommentRepositoryPostgres(pool, () => '123');
+
+      // Action - user-456 menyukai komentar
+      await commentRepositoryPostgres.toggleCommentLike('comment-123', 'user-456');
+
+      // Assert
+      let comments = await commentRepositoryPostgres.getCommentsByThreadId('thread-123');
+      expect(comments[0].like_count).toEqual(1);
+
+      // Action - user-123 juga menyukai komentar
+      await commentRepositoryPostgres.toggleCommentLike('comment-123', 'user-123');
+
+      // Assert
+      comments = await commentRepositoryPostgres.getCommentsByThreadId('thread-123');
+      expect(comments[0].like_count).toEqual(2);
+
+      // Action - user-456 membatalkan suka
+      await commentRepositoryPostgres.toggleCommentLike('comment-123', 'user-456');
+
+      // Assert
+      comments = await commentRepositoryPostgres.getCommentsByThreadId('thread-123');
+      expect(comments[0].like_count).toEqual(1);
     });
   });
 });

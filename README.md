@@ -49,6 +49,7 @@ Ketergantungan antar lapisan selalu mengarah ke dalam. Lapisan `Domains` tidak m
 | DELETE | `/threads/:threadId/comments/:commentId` | Ya |
 | POST | `/threads/:threadId/comments/:commentId/replies` | Ya |
 | DELETE | `/threads/:threadId/comments/:commentId/replies/:replyId` | Ya |
+| PUT | `/threads/:threadId/comments/:commentId/likes` | Ya |
 
 Autentikasi memakai header `Authorization: Bearer <accessToken>`.
 
@@ -95,10 +96,45 @@ npm run test:coverage
 
 Hasil terakhir:
 
-- 45 berkas pengujian, 157 test, seluruhnya lulus.
-- Cakupan kode 100 persen untuk statement, branch, function, dan line.
+- 47 berkas pengujian, 165 test, seluruhnya lulus.
+- Cakupan kode 100 persen untuk statement, branch, function, dan line (484/484 statement, 120/120 branch, 148/148 function).
 
 Pengujian mencakup unit test entitas, kontrak repository, use case, implementasi repository dengan PostgreSQL asli, serta functional test endpoint HTTP memakai Supertest.
+
+## Fitur Menyukai Komentar
+
+`PUT /threads/:threadId/comments/:commentId/likes` berfungsi sebagai tombol toggle:
+
+- bila pengguna belum menyukai komentar, permintaan ini menambahkan suka;
+- bila pengguna sudah menyukai komentar, permintaan ini membatalkan suka.
+
+Setiap komentar pada `GET /threads/:threadId` menyertakan `likeCount`. Penghitung dibuat lewat tabel `comment_likes` dengan kunci primer gabungan `(comment_id, owner)`, jadi satu pengguna hanya bisa menyukai satu komentar satu kali.
+
+## Continuous Integration
+
+Berkas `.github/workflows/ci.yml` berjalan pada event `pull request` dan `push` ke `main`:
+
+1. memasang dependensi dengan `npm ci`;
+2. memeriksa gaya penulisan (`npm run lint`);
+3. menjalankan migrasi pada service container PostgreSQL 16;
+4. menjalankan seluruh pengujian dengan cakupan kode dan mengunggah artefak laporan.
+
+## Continuous Deployment
+
+Berkas `.github/workflows/cd.yml` berjalan pada `push` ke `main`:
+
+1. membangun image Docker lalu menerbitkannya ke `ghcr.io/rothiii/forum-api`;
+2. meneruskan ke server lewat SSH bila repository variable `DEPLOY_ENABLED` bernilai `true`.
+
+Deploy SSH butuh secret `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, dan `DEPLOY_PATH`. Tanpa variable itu job deploy dilewati, sehingga pipeline tetap hijau pada repository tanpa server.
+
+## Limit Access
+
+`nginx.conf` di root proyek membatasi resource `/threads` beserta seluruh path di bawahnya sebanyak 90 request per menit per alamat IP (`limit_req_zone ... rate=90r/m`, `burst=20`, `limit_req_status 429`). Konfigurasi yang sama mengalihkan HTTP ke HTTPS.
+
+## Protokol HTTPS
+
+`nginx.conf` menyediakan blok `listen 443 ssl` dengan pengalihan 301 dari port 80. Untuk menjalankan sungguhan, tempatkan sertifikat asli pada `ssl_certificate` dan `ssl_certificate_key`, lalu isi URL HTTPS Forum API pada student notes. Berkas konfigurasi ini contoh siap pakai, bukan klaim bahwa server publik sudah aktif.
 
 ## Lisensi
 

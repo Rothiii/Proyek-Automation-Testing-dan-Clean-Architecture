@@ -106,6 +106,7 @@ describe('HTTP server - thread detail', () => {
         username: 'dicoding',
         date: '2021-08-08T07:20:09.775Z',
         content: 'komentar pertama',
+        likeCount: 0,
         replies: [
           {
             id: 'reply-1',
@@ -126,6 +127,7 @@ describe('HTTP server - thread detail', () => {
         username: 'johndoe',
         date: '2021-08-08T07:21:09.775Z',
         content: '**komentar telah dihapus**',
+        likeCount: 0,
         replies: [],
       });
     });

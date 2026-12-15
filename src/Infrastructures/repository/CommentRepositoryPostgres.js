@@ -64,10 +64,13 @@ class CommentRepositoryPostgres extends CommentRepository {
   async getCommentsByThreadId(threadId) {
     const query = {
       text: `
-        SELECT comments.id, comments.content, comments.date, comments.is_delete, users.username
+        SELECT comments.id, comments.content, comments.date, comments.is_delete, users.username,
+          COUNT(comment_likes.owner)::int AS like_count
         FROM comments
         LEFT JOIN users ON users.id = comments.owner
+        LEFT JOIN comment_likes ON comment_likes.comment_id = comments.id
         WHERE comments.thread_id = $1
+        GROUP BY comments.id, comments.content, comments.date, comments.is_delete, users.username
         ORDER BY comments.date ASC, comments.id ASC
       `,
       values: [threadId],
@@ -75,6 +78,27 @@ class CommentRepositoryPostgres extends CommentRepository {
 
     const { rows } = await this._pool.query(query);
     return rows;
+  }
+
+  async toggleCommentLike(commentId, owner) {
+    // satu baris per pasangan komentar + pengguna, jadi like mengulang membatalkan like
+    const deleteQuery = {
+      text: 'DELETE FROM comment_likes WHERE comment_id = $1 AND owner = $2',
+      values: [commentId, owner],
+    };
+
+    const { rowCount } = await this._pool.query(deleteQuery);
+
+    if (rowCount) {
+      return;
+    }
+
+    const insertQuery = {
+      text: 'INSERT INTO comment_likes (comment_id, owner, date) VALUES($1, $2, $3)',
+      values: [commentId, owner, new Date().toISOString()],
+    };
+
+    await this._pool.query(insertQuery);
   }
 }
 
