@@ -327,8 +327,12 @@ describe('HTTP server', () => {
     // Action
     const response = await request(app).get('/');
 
-    // Assert: ekspektasi status sengaja belum tepat pada commit pertama untuk membuktikan CI menangkap kegagalan
-    expect(response.status).toEqual(201);
+    // Assert
+    expect(response.status).toEqual(200);
+    expect(response.body).toStrictEqual({
+      status: 'success',
+      message: 'Forum API siap menerima permintaan',
+    });
   });
 
   it('should handle server error correctly', async () => {
