@@ -12,13 +12,17 @@ FROM node:22-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
-# Salin node_modules hasil tahap base apa adanya. Install ulang dengan --omit=dev
-# membuat node-pg-migrate hilang, padahal perintah start butuh paket itu untuk migrasi.
+# nginx + envsubst untuk template konfigurasi.
+RUN apk add --no-cache nginx gettext
+
 COPY package*.json ./
 COPY --from=base /app/node_modules ./node_modules
 COPY --from=base /app/src ./src
 COPY --from=base /app/migrations ./migrations
+COPY nginx.prod.conf.template /etc/nginx/nginx.prod.conf.template
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-EXPOSE 3000
+EXPOSE 10000
 
-CMD ["node", "src/app.js"]
+CMD ["docker-entrypoint.sh"]

@@ -22,6 +22,7 @@ const config = {
     user: process.env.PGUSER,
     password: process.env.PGPASSWORD,
     database: process.env.PGDATABASE,
+    ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined,
   },
   auth: {
     jwtStrategy: 'forumapi',

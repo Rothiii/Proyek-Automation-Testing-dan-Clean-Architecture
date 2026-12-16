@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: forum-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: PGHOST
+        fromDatabase:
+          name: forum-api-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: forum-api-db
+          property: port
+      - key: PGUSER
+        fromDatabase:
+          name: forum-api-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: forum-api-db
+          property: password
+      - key: PGDATABASE
+        fromDatabase:
+          name: forum-api-db
+          property: database
+      - key: ACCESS_TOKEN_KEY
+        generateValue: true
+      - key: REFRESH_TOKEN_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_AGE
+        value: 3000
+
+databases:
+  - name: forum-api-db
+    plan: free
+    databaseName: forumapi
+    user: developer

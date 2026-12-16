@@ -124,9 +124,9 @@ Berkas `.github/workflows/ci.yml` berjalan pada event `pull request` dan `push` 
 Berkas `.github/workflows/cd.yml` berjalan pada `push` ke `main`:
 
 1. membangun image Docker lalu menerbitkannya ke `ghcr.io/rothiii/forum-api`;
-2. meneruskan ke server lewat SSH bila repository variable `DEPLOY_ENABLED` bernilai `true`.
+2. memicu deploy ke Render lewat Deploy Hook (`secrets.RENDER_DEPLOY_HOOK`).
 
-Deploy SSH butuh secret `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, dan `DEPLOY_PATH`. Tanpa variable itu job deploy dilewati, sehingga pipeline tetap hijau pada repository tanpa server.
+Render membangun container dari `Dockerfile` (Node.js + nginx) dan menyediakan HTTPS otomatis. `render.yaml` mendefinisikan web service beserta database PostgreSQL-nya.
 
 ## Limit Access
 
@@ -134,7 +134,7 @@ Deploy SSH butuh secret `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, dan `DEP
 
 ## Protokol HTTPS
 
-`nginx.conf` menyediakan blok `listen 443 ssl` dengan pengalihan 301 dari port 80. Untuk menjalankan sungguhan, tempatkan sertifikat asli pada `ssl_certificate` dan `ssl_certificate_key`, lalu isi URL HTTPS Forum API pada student notes. Berkas konfigurasi ini contoh siap pakai, bukan klaim bahwa server publik sudah aktif.
+Aplikasi di-deploy ke Render sehingga tersedia di URL HTTPS publik (`https://<nama-service>.onrender.com`). nginx di dalam container mem-proxy ke Node.js di `127.0.0.1:3000` dan tetap menerapkan limit 90 request/menit pada `/threads` (`nginx.prod.conf.template`). Template `nginx.conf` di root tetap disertakan sebagai konfigurasi acuan lengkap dengan blok 443 dan pengalihan 301 dari port 80.
 
 ## Lisensi
 

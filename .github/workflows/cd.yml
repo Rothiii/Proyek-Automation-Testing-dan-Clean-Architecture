@@ -42,22 +42,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy-to-server:
-    if: vars.DEPLOY_ENABLED == 'true'
+  deploy-render:
     needs: build-and-push
     runs-on: ubuntu-latest
 
     steps:
-      # Kredensial server disimpan sebagai repository secret:
-      # DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH.
-      - name: Jalankan ulang container di server lewat SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            cd ${{ secrets.DEPLOY_PATH }}
-            docker compose pull
-            docker compose up -d --build
-            docker compose ps
+      # Deploy ke Render lewat Deploy Hook (HTTPS otomatis dari Render).
+      # Secret: RENDER_DEPLOY_HOOK (Settings > Deploy Hook di service Render).
+      - name: Picu deploy Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK belum diset, deploy dilewati."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK"
